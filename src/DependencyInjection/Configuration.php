@@ -71,6 +71,11 @@ class Configuration implements ConfigurationInterface
 
         $node
             ->addDefaultsIfNotSet()
+            ->beforeNormalization()
+                // a null value (`~`) keeps the default listener class, as shown in the documentation
+                ->ifArray()
+                ->then(static fn (array $classes): array => array_filter($classes, static fn ($class): bool => null !== $class))
+            ->end()
             ->children()
                 ->scalarNode('translatable')
                     ->cannotBeEmpty()

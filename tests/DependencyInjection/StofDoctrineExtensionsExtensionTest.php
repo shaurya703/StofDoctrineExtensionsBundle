@@ -135,4 +135,30 @@ class StofDoctrineExtensionsExtensionTest extends TestCase
 
         self::assertEqualsCanonicalizing($listenerInstance->getSubscribedEvents(), $configuredEvents);
     }
+
+    public function testNullListenerClassKeepsDefaultClass(): void
+    {
+        $extension = new StofDoctrineExtensionsExtension();
+        $container = new ContainerBuilder();
+
+        // the configuration shown in docs/advanced.rst
+        $config = array('class' => array(
+            'tree' => 'MyBundle\TreeListener',
+            'timestampable' => 'MyBundle\TimestampableListener',
+            'blameable' => null,
+            'sluggable' => null,
+            'translatable' => null,
+            'loggable' => null,
+            'softdeleteable' => null,
+            'uploadable' => null,
+        ));
+
+        $extension->load(array($config), $container);
+
+        self::assertSame('MyBundle\TreeListener', $container->getParameter('stof_doctrine_extensions.listener.tree.class'));
+        self::assertSame('MyBundle\TimestampableListener', $container->getParameter('stof_doctrine_extensions.listener.timestampable.class'));
+        self::assertSame('Gedmo\\Blameable\\BlameableListener', $container->getParameter('stof_doctrine_extensions.listener.blameable.class'));
+        self::assertSame('Gedmo\\Translatable\\TranslatableListener', $container->getParameter('stof_doctrine_extensions.listener.translatable.class'));
+        self::assertSame('Gedmo\\Uploadable\\UploadableListener', $container->getParameter('stof_doctrine_extensions.listener.uploadable.class'));
+    }
 }
